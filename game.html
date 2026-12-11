@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Lake Powell Boat Run</title>
+    <style>
+        :root {
+            font-family: Arial, Helvetica, sans-serif;
+            color: #17333c;
+            background: #fff8e8;
+        }
+
+        body {
+            box-sizing: border-box;
+            max-width: 520px;
+            margin: 0 auto;
+            padding: 24px 16px;
+            line-height: 1.4;
+        }
+
+        a {
+            color: #165469;
+        }
+
+        h1 {
+            font-family: Georgia, serif;
+            font-size: clamp(2rem, 8vw, 3rem);
+            line-height: 1.1;
+            margin-bottom: 0;
+        }
+
+        .dashboard, .controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .dashboard {
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            background: #145e74;
+            border: 2px solid #17333c;
+            border-radius: 14px;
+            box-sizing: border-box;
+        }
+
+        .controls {
+            margin-top: 12px;
+        }
+
+        button {
+            border: 1px solid #17333c;
+            border-radius: 8px;
+            padding: 10px 14px;
+            min-height: 44px;
+            font: inherit;
+            font-weight: bold;
+            color: #17333c;
+            background: white;
+            cursor: pointer;
+        }
+
+        #start {
+            background: #17333c;
+            color: white;
+        }
+
+        button:disabled {
+            opacity: 0.55;
+            cursor: default;
+        }
+
+        button:focus-visible, a:focus-visible, canvas:focus-visible {
+            outline: 3px solid #a8481e;
+            outline-offset: 3px;
+        }
+
+        #status {
+            min-height: 1.5em;
+        }
+    </style>
+</head>
+<body>
+    <a href="travels.html">← Back to Jacob’s Travels</a>
+    <main>
+        <h1>Lake Powell Boat Run</h1>
+        <p>Collect 10 orange buoys before you hit three rocks. Steer with the arrow keys or the buttons below.</p>
+
+        <div class="dashboard">
+            <span id="score">Buoys 0 / 10</span>
+            <span id="hull">Hits 0 / 3</span>
+        </div>
+
+        <canvas id="lake" width="420" height="460" tabindex="0" aria-label="Boat game on Lake Powell">
+            This game needs a browser with canvas support.
+        </canvas>
+
+        <div class="controls">
+            <button id="left" type="button" disabled>← Left</button>
+            <button id="start" type="button">Start run</button>
+            <button id="right" type="button" disabled>Right →</button>
+        </div>
+
+        <p id="status" role="status">Ready to launch.</p>
+    </main>
+
+    <script>
+        const lake = document.getElementById("lake");
+        const draw = lake.getContext("2d");
+        const scoreLabel = document.getElementById("score");
+        const hullLabel = document.getElementById("hull");
+        const statusLabel = document.getElementById("status");
+        const startButton = document.getElementById("start");
+        const leftButton = document.getElementById("left");
+        const rightButton = document.getElementById("right");
+
+        const lanes = [110, 210, 310];
+        const boatY = 385;
+        const goal = 10;
+        const hitLimit = 3;
+
+        let lane = 1;
+        let buoys = 0;
+        let hits = 0;
+        let rows = [];
+        let running = false;
+        let untilNextRow = 0;
+        let lastFrame = 0;
+        let waterOffset = 0;
+
+        function polygon(points, color) {
+            draw.fillStyle = color;
+            draw.beginPath();
+            draw.moveTo(points[0][0], points[0][1]);
+            for (const [x, y] of points.slice(1)) {
+                draw.lineTo(x, y);
+            }
+            draw.closePath();
+            draw.fill();
+        }
+
+        function drawLake() {
+            draw.fillStyle = "#145e74";
+            draw.fillRect(0, 0, lake.width, lake.height);
+
+            // The two layered shorelines suggest Lake Powell’s sandstone cliffs.
+            polygon([[0, 0], [85, 0], [58, 85], [66, 182], [33, 295], [44, 460], [0, 460]], "#da9b66");
+            polygon([[0, 0], [45, 0], [25, 119], [38, 203], [13, 320], [25, 460], [0, 460]], "#a95e3e");
+            polygon([[420, 0], [360, 0], [378, 106], [348, 244], [380, 351], [365, 460], [420, 460]], "#da9b66");
+            polygon([[420, 0], [390, 0], [400, 124], [379, 238], [402, 352], [391, 460], [420, 460]], "#a95e3e");
+
+            draw.strokeStyle = "#6ca7b2";
+            draw.lineWidth = 2;
+            for (const [index, x] of lanes.entries()) {
+                for (let y = -65; y < lake.height; y += 65) {
+                    draw.beginPath();
+                    draw.moveTo(x - 13, y + waterOffset + index * 10);
+                    draw.lineTo(x + 8, y + waterOffset + index * 10);
+                    draw.stroke();
+                }
+            }
+        }
+
+        function drawRock(x, y) {
+            polygon([[x - 20, y + 11], [x - 13, y - 8], [x + 4, y - 17], [x + 16, y - 7], [x + 21, y + 11]], "#263139");
+            polygon([[x - 15, y + 5], [x - 10, y - 6], [x + 4, y - 13], [x + 7, y + 4]], "#8c9a9e");
+        }
+
+        function drawBuoy(x, y) {
+            draw.fillStyle = "#ffb34d";
+            draw.beginPath();
+            draw.arc(x, y, 11, 0, Math.PI * 2);
+            draw.fill();
+            draw.fillStyle = "#74320e";
+            draw.fillRect(x - 8, y - 2, 16, 4);
+        }
+
+        function paint() {
+            drawLake();
+            for (const row of rows) {
+                if (!row.resolved) {
+                    drawBuoy(lanes[row.buoy], row.y);
+                    drawRock(lanes[row.rock], row.y);
+                }
+            }
+
+            const x = lanes[lane];
+            polygon([[x - 11, boatY + 13], [x - 23, boatY + 42], [x, boatY + 28], [x + 23, boatY + 42], [x + 11, boatY + 13]], "#8dc8cf");
+            polygon([[x, boatY - 27], [x + 18, boatY + 11], [x + 12, boatY + 19], [x - 12, boatY + 19], [x - 18, boatY + 11]], "#fff7df");
+            polygon([[x, boatY - 14], [x + 9, boatY + 7], [x - 9, boatY + 7]], "#a8481e");
+        }
+
+        function addRow() {
+            const rock = Math.floor(Math.random() * lanes.length);
+            const buoy = (rock + 1 + Math.floor(Math.random() * 2)) % lanes.length;
+            rows.push({ rock, buoy, y: -20, resolved: false });
+        }
+
+        function updateLabels() {
+            scoreLabel.textContent = "Buoys " + buoys + " / " + goal;
+            hullLabel.textContent = "Hits " + hits + " / " + hitLimit;
+        }
+
+        function finish(won) {
+            running = false;
+            statusLabel.textContent = won
+                ? "You collected all 10 buoys. Run complete!"
+                : "Run ended. You collected " + buoys + " of " + goal + " buoys.";
+            startButton.textContent = "Play again";
+            startButton.disabled = false;
+            leftButton.disabled = true;
+            rightButton.disabled = true;
+            startButton.focus();
+        }
+
+        function frame(now) {
+            if (!running) return;
+
+            // Limit the time step so returning to a backgrounded tab cannot skip a row.
+            const elapsed = Math.min((now - lastFrame) / 1000, 0.05);
+            lastFrame = now;
+            const speed = 185 + 18 * buoys;
+            waterOffset = (waterOffset + speed * elapsed) % 65;
+            untilNextRow -= elapsed;
+            if (untilNextRow <= 0) {
+                addRow();
+                untilNextRow = 1.18;
+            }
+
+            for (const row of rows) {
+                row.y += speed * elapsed;
+                if (row.resolved || row.y < boatY - 12) continue;
+                row.resolved = true;
+                if (lane === row.buoy) {
+                    buoys += 1;
+                    statusLabel.textContent = "Buoy collected. " + buoys + " of " + goal + ".";
+                } else if (lane === row.rock) {
+                    hits += 1;
+                    statusLabel.textContent = "Rock hit. " + (hitLimit - hits) + " hits remaining.";
+                }
+                updateLabels();
+
+                if (buoys === goal || hits === hitLimit) {
+                    finish(buoys === goal);
+                    break;
+                }
+            }
+
+            rows = rows.filter((row) => row.y < lake.height + 20);
+            paint();
+            if (running) requestAnimationFrame(frame);
+        }
+
+        function steer(direction) {
+            if (!running) return;
+            lane = Math.max(0, Math.min(lanes.length - 1, lane + direction));
+        }
+
+        function start() {
+            lane = 1;
+            buoys = 0;
+            hits = 0;
+            rows = [];
+            waterOffset = 0;
+            untilNextRow = 0.15;
+            lastFrame = performance.now();
+            running = true;
+            updateLabels();
+            paint();
+            statusLabel.textContent = "Run started. Line up with the orange buoys.";
+            startButton.disabled = true;
+            leftButton.disabled = false;
+            rightButton.disabled = false;
+            lake.focus();
+            requestAnimationFrame(frame);
+        }
+
+        startButton.addEventListener("click", start);
+        leftButton.addEventListener("click", () => steer(-1));
+        rightButton.addEventListener("click", () => steer(1));
+
+        document.addEventListener("keydown", (event) => {
+            if (!running || event.repeat) return;
+            if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+                event.preventDefault();
+                steer(event.key === "ArrowLeft" ? -1 : 1);
+            }
+        });
+
+        paint();
+    </script>
+</body>
+</html>

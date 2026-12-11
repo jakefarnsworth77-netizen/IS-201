@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jacob's Travels</title>
+    <script type="module"
+        src="https://public.tableau.com/javascripts/api/tableau.embedding.3.latest.min.js">
+    </script>
+    <link rel="stylesheet" href="css/travel.css">
+</head>
+<body>
+    <!-- Navigation-->
+    <strong style="color: black;">Jacob Farnsworth</strong>
+    <nav class="travel-top">
+
+        <div class="travel-nav-links">
+            <a href="index.html">Home</a>
+            <a href="about.html">Resume</a>
+            <a href="contact.html">Contact</a>
+            <a href="#tableau">Tableau Dashboard</a>
+            <a href="#lake-powell">Lake Powell</a>
+            <a href="#europe">Europe</a>
+            <a href="#coronado">Coronado</a>
+        </div>
+    </nav>
+    <!-- Headr -->
+<header>
+    <div>
+        <div>
+            <h1 id="tableau">Tableau Travel Dashboard</h1>
+            <p>Here is an interesting Tableau graphic showing the impact COVID had on air passengers.</p>
+        </div>
+    </div>
+</header>
+
+<!-- Tableau graph section-->
+<section>
+    <div>
+        <div>
+            <div>
+                <tableau-viz
+                    id="tableauViz"
+                    src="https://public.tableau.com/views/COVIDimpactonTravel/AirPassengerGrowthHistory"
+                    width="100%"
+                    height="600"
+                    toolbar="bottom"
+                    hide-tabs>
+                </tableau-viz>
+            </div>
+        </div>
+    </div>
+</section>
+
+    <div class="travel"> 
+    <P>Some of my adventures</P>
+    <div class="seperator">
+    <h2 id="lake-powell">Lake Powell</h2>
+
+    <ul>
+        <li>I travel to Lake Powell every summer.</li>
+        <li>With the recent water level problems last year could have been my last year at Lake Powell. Here is a video about the problem.</li>
+            <img src="images/lakepowell.jpg" alt="Lake Powell">
+
+        <li> What to do
+       
+        <!-- Insert youtube about lake powell here -->
+         <!-- Insert Game here too -->
+            <ol>
+                <li>Wakeboarding</li>
+                <li>Surfing</li>
+                <li>Skiing</li>
+                <li>Swimming</li>
+                <a href="game.html">Play Lake Powell Boat Run Here</a>
+            </ol>
+        </li>    
+    </ul>
+            <iframe width="560" height="315"
+                src="https://www.youtube.com/embed/4FYZduovxjk?si=5L2-tMKVpl_rtdSj"
+                title="YouTube video player"
+                frameborder="0"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerpolicy="strict-origin-when-cross-origin"
+                allowfullscreen>
+            </iframe>
+        </div>
+
+        <div class="seperator">     
+    <h2 id="europe">Europe</h2>
+    
+    <ul>
+        <li>During the summer of my Junior and Senior year of high school I travelled to Europe</li>
+        <li>Europe is the trip that I think of most often</li>
+        <li> What countries did I go to?
+            <ol>
+                <li>England</li>
+                    <img src="images/england.jpg" alt="England">
+
+                <li>France</li>
+                    <img src="images/france.jpg" alt="France">
+
+                <li>Germany</li>
+                    <img src="images/Germany.jpg" alt="Germany">
+
+                <li>Switzerland</li>
+                    <img src="images/switzerland.jpg" alt="Switzerland">
+
+                <li>Belgium</li>
+                    <img src="images/belgium.jpg" alt="Belgium">
+
+                <li>Netherlands</li>
+                    <img src="images/netherlands.jpg" alt="Netherlands">
+
+                <li>Italy</li>
+                    <img src="images/italy.jpg" alt="Italy">
+
+            </ol>
+        </li>    
+    </ul>
+        </div>
+
+    <div class="seperator"> 
+    <h2 id="coronado">Coronado California</h2>
+
+    <ul>
+        <li>My Dad grew up vacationing to Coronado and as we grew up he took us once per year.</li>
+        <li>Recently Coronado Beach has hade sanitary problems</li>
+        <li> My favorite parts of the Island
+        <!-- Insert pper about lake powell -->
+            <ol>
+                <li>The Hotel</li>
+                    <img src="images/hotel.jpg" alt="The Hotel">
+
+                <li>Main Street</li>
+                    <img src="images/mainstreet.jpg" alt="Main Street">
+
+                <li>The Boathouse</li>
+                    <img src="images/boathouse.jpg" alt="The Boathouse">
+
+                <li>The Beach!!!</li>
+                    <img src="images/beach.jpg" alt="The Beach">
+
+            </ol>
+        </li>    
+    </ul>
+    </div>
+    </div>
+
+</body>
+</html>
